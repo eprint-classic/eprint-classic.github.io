@@ -167,6 +167,7 @@ def print_footer():
     </ul>\
     <hr/>\
     [ <a href=\"http://ia.cr/\">Cryptology ePrint archive</a>]\
+    <small>Unofficial mirror. Titles and author names are metadata of the IACR Cryptology ePrint Archive, published by the <a href=\"https://iacr.org/\">International Association for Cryptologic Research (IACR)</a> under CC0. Each paper is the work of its listed authors.</small>\
 </body>\
 </html>\
 ")

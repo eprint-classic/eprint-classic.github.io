@@ -1,30 +1,35 @@
 name: ci
 on:
-  push:
   schedule:
-    - cron: "0 */24 * * *"
+    - cron: "23 0 * * *"  # daily, off the hour (GitHub delays on-the-hour jobs)
+  workflow_dispatch:
+permissions:
+  contents: write  # push the updated listing
+  actions: write   # switch this workflow off when IACR refuses the harvester
+concurrency:
+  group: daily-update
 jobs:
-  build_x86:
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    env:
-      BUILD_TYPE: ${{matrix.build_type}}
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-    - uses: actions/checkout@v4
-    - name: Install dependencies
-      run: |
-        python3 -m pip install --upgrade pip
-        pip3 install pyoai 'oaipmh-scythe==0.14.0'
+    - uses: actions/checkout@v7
 
     - name: Get papers
-      run: |
-        python3 code/get.py > data.txt
+      id: harvest
+      run: python3 code/get.py
+
+    - name: Stop the schedule after a refusal
+      if: failure() && steps.harvest.outputs.refused == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh workflow disable daily_update.yml --repo "$GITHUB_REPOSITORY"
 
     - name: Generate pages
-      run: |
-        bash code/run.sh
+      run: bash code/run.sh
 
     - name: Push
-      run: (git -c user.name='Xiao Wang' -c user.email='no@email.com' add *.html || true) && (git -c user.name='Xiao Wang' -c user.email='no@email.com' commit -am"daily update" || true) && git push
+      run: |
+        git add -A
+        git -c user.name='Xiao Wang' -c user.email='no@email.com' commit -m "daily update" || exit 0
+        git push

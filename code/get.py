@@ -24,6 +24,7 @@ harvest.json the harvester asks for every record.
 """
 
 import gzip
+import html
 import http.client
 import json
 import os
@@ -307,10 +308,12 @@ def render(record):
     key = key_of(f"{year}/{number}")
     if key is None:
         return None
-    authors = ", ".join(a.text for a in record.findall(".//dc:creator", NS) if a.text)
+    authors = ", ".join(html.escape(a.text, quote=False)
+                        for a in record.findall(".//dc:creator", NS) if a.text)
     line = (f'<li><a href="{PAPER_URL}{year}/{number}">{year}/{number}</a> '
             f'(<a href="{PAPER_URL}{year}/{number}.pdf">PDF</a>) '
-            f'<dd><b>{title.text or ""}</b><dd><em>{authors}</em></li>')
+            f'<dd><b>{html.escape(title.text or "", quote=False)}</b>'
+            f'<dd><em>{authors}</em></li>')
     # one paper per line: code/parse.py reads data.txt line by line
     return key, line.replace("\r", " ").replace("\n", " ")
 

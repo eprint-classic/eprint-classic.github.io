@@ -1,0 +1,194 @@
+
+ <!DOCTYPE html>
+<html><head><meta charset="utf-8"></head> 
+<body> 
+    <h1>Cryptology ePrint Archive: Listing for  1999 </h1> 
+    <hr/> 
+<script>
+var paperIndex = [];
+var searchTimer = null;
+
+function escapeRegExp(string) {
+return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function initSearchIndex() {
+  var ul = document.getElementById("myul");
+  var li, i, title, author, links, paperId, txtValue;
+
+  if (!ul) return;
+
+  li = ul.getElementsByTagName("li");
+  paperIndex = [];
+
+  for (i = 0; i < li.length; i++) {
+    title = li[i].getElementsByTagName("b")[0];
+    author = li[i].getElementsByTagName("em")[0];
+    links = li[i].getElementsByTagName("a");
+    paperId = links.length > 0 ? links[0].textContent : "";
+
+    txtValue =
+      paperId + " " +
+      (title ? title.textContent : "") + " " +
+      (author ? author.textContent : "");
+
+    paperIndex.push({
+      node: li[i],
+      text: txtValue
+    });
+  }
+}
+
+function scheduleSearch() {
+  if (searchTimer !== null) {
+    clearTimeout(searchTimer);
+  }
+  searchTimer = setTimeout(myFunction, 120);
+}
+
+function myFunction() {
+  var input = document.getElementById('myInput');
+  var regexBox = document.getElementById('regexMode');
+  var pattern, regex, i, matched, newDisplay;
+
+  if (!input || !regexBox) return;
+
+  pattern = input.value;
+
+  if (pattern === "") {
+    for (i = 0; i < paperIndex.length; i++) {
+      if (paperIndex[i].node.style.display !== "") {
+        paperIndex[i].node.style.display = "";
+      }
+    }
+    input.setCustomValidity("");
+    return;
+  }
+
+  if (!regexBox.checked) {
+    pattern = escapeRegExp(pattern);
+  }
+
+  try {
+    regex = new RegExp(pattern, "i");
+    input.setCustomValidity("");
+  } catch (err) {
+    input.setCustomValidity("Invalid regular expression");
+    input.reportValidity();
+    return;
+  }
+
+  for (i = 0; i < paperIndex.length; i++) {
+    matched = regex.test(paperIndex[i].text);
+    newDisplay = matched ? "" : "none";
+
+    if (paperIndex[i].node.style.display !== newDisplay) {
+      paperIndex[i].node.style.display = newDisplay;
+    }
+  }
+}
+
+window.addEventListener("load", initSearchIndex);
+</script>
+<ul id="headerul">
+
+	<li>		<a href="all.html">[ePrint 1996 - now ]</a> (~5MB!)	</li>
+	<li><a href="2020s.html">[ePrint 2020 - now ]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2026.html">[ePrint 2026]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2025.html">[ePrint 2025]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2024.html">[ePrint 2024]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2023.html">[ePrint 2023]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2022.html">[ePrint 2022]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2021.html">[ePrint 2021]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2020.html">[ePrint 2020]</a>
+	<li>		<a href="2010s.html">[ePrint 2010 - 2019]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2019.html">[ePrint 2019]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2018.html">[ePrint 2018]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2017.html">[ePrint 2017]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2016.html">[ePrint 2016]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2015.html">[ePrint 2015]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2014.html">[ePrint 2014]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2013.html">[ePrint 2013]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2012.html">[ePrint 2012]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2011.html">[ePrint 2011]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2010.html">[ePrint 2010]</a>	</li>
+	<li>		<a href="2000s.html">[ePrint 2000 - 2009]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2009.html">[ePrint 2009]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2008.html">[ePrint 2008]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2007.html">[ePrint 2007]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2006.html">[ePrint 2006]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2005.html">[ePrint 2005]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2004.html">[ePrint 2004]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2003.html">[ePrint 2003]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2002.html">[ePrint 2002]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2001.html">[ePrint 2001]</a>
+			&nbsp;&nbsp;&nbsp;<a href="2000.html">[ePrint 2000]</a>	</li>
+	<li>		<a href="1990s.html">[ePrint 1996 - 1999]</a>
+			&nbsp;&nbsp;&nbsp;<a href="1999.html">[ePrint 1999]</a>
+			&nbsp;&nbsp;&nbsp;<a href="1998.html">[ePrint 1998]</a>
+			&nbsp;&nbsp;&nbsp;<a href="1997.html">[ePrint 1997]</a>
+			&nbsp;&nbsp;&nbsp;<a href="1996.html">[ePrint 1996]</a>	</li>
+
+
+    </ul>
+<input
+  type="text"
+  style="width: 450px;"
+  id="myInput"
+  oninput="scheduleSearch()"
+  placeholder="Search for title, author, or paper number..."
+>
+<label style="margin-left: 10px;">
+  <input type="checkbox" id="regexMode" onchange="myFunction()" checked>
+  Regex
+</label>
+
+<ul id="myul" style="list-style: none;padding-left: 0;"> 
+
+<li><a href="https://eprint.iacr.org/1999/024">1999/024</a> (<a href="https://eprint.iacr.org/1999/024.pdf">PDF</a>) <dd><b>A tool for obtaining tighter security analyses of pseudorandom function based constructions, with applications to PRP to PRF conversion</b><dd><em>M.  Bellare, R.  Impagliazzo</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/023">1999/023</a> (<a href="https://eprint.iacr.org/1999/023.pdf">PDF</a>) <dd><b>Concurrent Zero-Knowledge</b><dd><em>Cynthia Dwork, Moni Naor, Amit Sahai</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/022">1999/022</a> (<a href="https://eprint.iacr.org/1999/022.pdf">PDF</a>) <dd><b>Resettable Zero-Knowledge</b><dd><em>Ran Canetti, Oded Goldreich, Shafi Goldwasser, Silvio Micali</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/021">1999/021</a> (<a href="https://eprint.iacr.org/1999/021.pdf">PDF</a>) <dd><b>Public-Key  Cryptography  and  Password  Protocols:  The Multi-User Case</b><dd><em>Maurizio Kliban Boyarsky</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/020">1999/020</a> (<a href="https://eprint.iacr.org/1999/020.pdf">PDF</a>) <dd><b>Improving the Exact Security of Digital Signature Schemes</b><dd><em>Silvio Micali, Leonid Reyzin</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/019">1999/019</a> (<a href="https://eprint.iacr.org/1999/019.pdf">PDF</a>) <dd><b>Security of all RSA and Discrete Log Bits</b><dd><em>Johan Hastad, Mats Naslund</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/018">1999/018</a> (<a href="https://eprint.iacr.org/1999/018.pdf">PDF</a>) <dd><b>Non-Malleable Encryption: Equivalence between Two Notions, and an Indistinguishability-Based Characterization</b><dd><em>Mihir Bellare, Amit Sahai</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/017">1999/017</a> (<a href="https://eprint.iacr.org/1999/017.pdf">PDF</a>) <dd><b>A Composition Theorem for Universal One-Way Hash Functions</b><dd><em>Victor Shoup</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/016">1999/016</a> (<a href="https://eprint.iacr.org/1999/016.pdf">PDF</a>) <dd><b>A forward-secure digital signature scheme</b><dd><em>Mihir Bellare, Sara Miner</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/015">1999/015</a> (<a href="https://eprint.iacr.org/1999/015.pdf">PDF</a>) <dd><b>Interleaved Zero-Knowledge in the Public-Key Model</b><dd><em>Oded Goldreich, Shafi Goldwasser, Silvio Micali</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/014">1999/014</a> (<a href="https://eprint.iacr.org/1999/014.pdf">PDF</a>) <dd><b>Concurrent Zero-Knowledge is Easy in Practice</b><dd><em>Ivan Damgard</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/013">1999/013</a> (<a href="https://eprint.iacr.org/1999/013.pdf">PDF</a>) <dd><b>Secure Hash-and-Sign Signatures without the Random Oracle</b><dd><em>Rosario Gennaro, Shai Halevi, Tal Rabin</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/012">1999/012</a> (<a href="https://eprint.iacr.org/1999/012.pdf">PDF</a>) <dd><b>On Formal Models for Secure Key Exchange</b><dd><em>Victor Shoup</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/011">1999/011</a> (<a href="https://eprint.iacr.org/1999/011.pdf">PDF</a>) <dd><b>Practical Threshold Signatures</b><dd><em>Victor Shoup</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/010">1999/010</a> (<a href="https://eprint.iacr.org/1999/010.pdf">PDF</a>) <dd><b>A Relationship between One-Wayness and Correlation Intractability</b><dd><em>Satoshi Hada, Toshiaki Tanaka</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/009">1999/009</a> (<a href="https://eprint.iacr.org/1999/009.pdf">PDF</a>) <dd><b>On the Existence of3-Round Zero-Knowledge Protocols</b><dd><em>Satoshi Hada, Toshiaki Tanaka</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/008">1999/008</a> (<a href="https://eprint.iacr.org/1999/008.pdf">PDF</a>) <dd><b>Verifiable Encryption and Applications to Group Signatures and Signature Sharing</b><dd><em>Jan Camenisch, Ivan Damgaard</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/007">1999/007</a> (<a href="https://eprint.iacr.org/1999/007.pdf">PDF</a>) <dd><b>DHAES: An Encryption Scheme Based on the Diffie-Hellman Problem</b><dd><em>Michel Abdalla, Mihir Bellare, Phillip Rogaway</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/005">1999/005</a> (<a href="https://eprint.iacr.org/1999/005.pdf">PDF</a>) <dd><b>Lattice Based Cryptography: A Global Improvement</b><dd><em>Daniele Micciancio</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/004">1999/004</a> (<a href="https://eprint.iacr.org/1999/004.pdf">PDF</a>) <dd><b>Public-key cryptography and password protocols</b><dd><em>Shai Halevi, Hugo Krawczyk</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/003">1999/003</a> (<a href="https://eprint.iacr.org/1999/003.pdf">PDF</a>) <dd><b>An error in the mixed adversary protocol by Fitzi, Hirt and Maurer</b><dd><em>Ivan Damgard</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/002">1999/002</a> (<a href="https://eprint.iacr.org/1999/002.pdf">PDF</a>) <dd><b>Chinese Remaindering with Errors</b><dd><em>Oded Goldreich, Dana Ron, Madhu Sudan</em></li>
+
+<li><a href="https://eprint.iacr.org/1999/001">1999/001</a> (<a href="https://eprint.iacr.org/1999/001.pdf">PDF</a>) <dd><b>Signature Schemes Based on the Strong RSA Assumption</b><dd><em>Ronald Cramer, Victor Shoup</em></li>
+
+    </ul>    <hr/>    [ <a href="http://ia.cr/">Cryptology ePrint archive</a>]    <small>Unofficial mirror. Titles and author names are metadata of the IACR Cryptology ePrint Archive, published by the <a href="https://iacr.org/">International Association for Cryptologic Research (IACR)</a> under CC0. Each paper is the work of its listed authors.</small></body></html>

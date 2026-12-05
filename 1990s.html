@@ -12,29 +12,29 @@ function escapeRegExp(string) {
 return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Searching hides the full list as a whole and shows the matches in a
+// separate list built from copies made at load time, so the work follows
+// the number of matches rather than the size of the page.
+var MAX_SHOWN = 2000;
+
 function initSearchIndex() {
   var ul = document.getElementById("myul");
-  var li, i, title, author, links, paperId, txtValue;
+  var li, i, title, author, links;
 
   if (!ul) return;
 
-  li = ul.getElementsByTagName("li");
+  li = ul.children;
   paperIndex = [];
 
   for (i = 0; i < li.length; i++) {
     title = li[i].getElementsByTagName("b")[0];
     author = li[i].getElementsByTagName("em")[0];
     links = li[i].getElementsByTagName("a");
-    paperId = links.length > 0 ? links[0].textContent : "";
-
-    txtValue =
-      paperId + " " +
-      (title ? title.textContent : "") + " " +
-      (author ? author.textContent : "");
-
     paperIndex.push({
-      node: li[i],
-      text: txtValue
+      html: li[i].outerHTML,
+      text: (links.length > 0 ? links[0].textContent : "") + " " +
+            (title ? title.textContent : "") + " " +
+            (author ? author.textContent : "")
     });
   }
 }
@@ -43,24 +43,26 @@ function scheduleSearch() {
   if (searchTimer !== null) {
     clearTimeout(searchTimer);
   }
-  searchTimer = setTimeout(myFunction, 120);
+  searchTimer = setTimeout(runSearch, 120);
 }
 
-function myFunction() {
-  var input = document.getElementById('myInput');
-  var regexBox = document.getElementById('regexMode');
-  var pattern, regex, i, matched, newDisplay;
+function runSearch() {
+  var input = document.getElementById("myInput");
+  var regexBox = document.getElementById("regexMode");
+  var all = document.getElementById("myul");
+  var results = document.getElementById("results");
+  var note = document.getElementById("resultsNote");
+  var pattern, regex, i, shown = [], count = 0;
 
-  if (!input || !regexBox) return;
+  if (!input || !regexBox || !all || !results || !note) return;
 
   pattern = input.value;
 
   if (pattern === "") {
-    for (i = 0; i < paperIndex.length; i++) {
-      if (paperIndex[i].node.style.display !== "") {
-        paperIndex[i].node.style.display = "";
-      }
-    }
+    results.hidden = true;
+    results.innerHTML = "";
+    note.textContent = "";
+    all.hidden = false;
     input.setCustomValidity("");
     return;
   }
@@ -79,13 +81,18 @@ function myFunction() {
   }
 
   for (i = 0; i < paperIndex.length; i++) {
-    matched = regex.test(paperIndex[i].text);
-    newDisplay = matched ? "" : "none";
-
-    if (paperIndex[i].node.style.display !== newDisplay) {
-      paperIndex[i].node.style.display = newDisplay;
+    if (regex.test(paperIndex[i].text)) {
+      if (count < MAX_SHOWN) shown.push(paperIndex[i].html);
+      count++;
     }
   }
+
+  all.hidden = true;
+  results.innerHTML = shown.join("");
+  results.hidden = false;
+  note.textContent = count > MAX_SHOWN
+    ? "Showing the first " + MAX_SHOWN + " of " + count + " matches; type more to narrow the search."
+    : count + (count === 1 ? " match" : " matches");
 }
 
 window.addEventListener("load", initSearchIndex);
@@ -139,10 +146,12 @@ window.addEventListener("load", initSearchIndex);
   placeholder="Search for title, author, or paper number..."
 >
 <label style="margin-left: 10px;">
-  <input type="checkbox" id="regexMode" onchange="myFunction()" checked>
+  <input type="checkbox" id="regexMode" onchange="runSearch()" checked>
   Regex
 </label>
 
+<p id="resultsNote"></p>
+<ul id="results" hidden style="list-style: none;padding-left: 0;"></ul>
 <ul id="myul" style="list-style: none;padding-left: 0;"> 
 
 <li><a href="https://eprint.iacr.org/1999/024">1999/024</a> (<a href="https://eprint.iacr.org/1999/024.pdf">PDF</a>) <dd><b>A tool for obtaining tighter security analyses of pseudorandom function based constructions, with applications to PRP to PRF conversion</b><dd><em>M.  Bellare, R.  Impagliazzo</em></li>
